@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXO – Validación</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #E30613;
+      --red-dk: #B80010;
+      --gray:   #F5F5F5;
+      --border: #E0E0E0;
+      --text:   #212121;
+      --muted:  #757575;
+      --white:  #FFFFFF;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--gray);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--red); color: var(--white);
+      display: flex; align-items: center;
+      padding: 14px 16px; gap: 12px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar .back-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--white); padding: 4px; display: flex;
+    }
+    .topbar h1 { font-size: 17px; font-weight: 600; }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      margin: 20px 16px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    }
+
+    .address-strip {
+      text-align: center; margin-bottom: 24px;
+      padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .address-strip .address { font-size: 15px; font-weight: 600; color: var(--text); }
+    .address-strip .sub     { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .section-sub   { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block; font-size: 12px; color: var(--muted);
+      margin-bottom: 4px; font-weight: 500;
+    }
+    .field label span { color: var(--red); }
+    .field input, .field select {
+      width: 100%; border: none; border-bottom: 1.5px solid var(--border);
+      padding: 8px 0; font-size: 14px; font-family: inherit;
+      color: var(--text); background: transparent; outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--red); }
+
+    .radio-group { display: flex; gap: 24px; margin-top: 4px; }
+    .radio-group label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 14px; color: var(--text); cursor: pointer; margin-bottom: 0;
+    }
+    .radio-group input[type=radio] { accent-color: var(--red); width: 18px; height: 18px; }
+
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .checkbox-row input[type=checkbox] {
+      accent-color: var(--red); width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0;
+    }
+    .checkbox-row .chk-label {
+      font-size: 13px; color: var(--text); line-height: 1.5;
+    }
+
+    .info-box {
+      background: #FFF8E1; border-left: 3px solid #FFC107;
+      border-radius: 6px; padding: 10px 12px;
+      font-size: 12px; color: #5D4037; margin-bottom: 18px; line-height: 1.5;
+    }
+
+    .btn {
+      display: block; width: 100%;
+      padding: 14px; border: none; border-radius: var(--radius);
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      letter-spacing: .4px; cursor: pointer; transition: background .2s, transform .08s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--red); color: var(--white); }
+    .btn-primary:hover { background: var(--red-dk); }
+    .btn-outline {
+      background: var(--white); color: var(--red);
+      border: 1.5px solid var(--red); margin-top: 10px;
+    }
+    .btn-outline:hover { background: #FFF3F3; }
+
+    .steps {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; margin-bottom: 24px;
+    }
+    .step {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      background: var(--border); color: var(--muted);
+      transition: background .3s, color .3s;
+    }
+    .step.active { background: var(--red); color: var(--white); }
+    .step.done   { background: #4CAF50; color: var(--white); }
+    .step-line   { flex: 1; max-width: 32px; height: 2px; background: var(--border); }
+    .step-line.done { background: #4CAF50; }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .success-icon {
+      width: 64px; height: 64px; background: #E8F5E9; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .success-text { text-align: center; margin-bottom: 24px; }
+    .success-text h2 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .success-text p  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* Tag de datos enviados a Android */
+    .data-tag {
+      background: #E8F5E9; border: 1px solid #A5D6A7;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 12px; color: #2E7D32;
+      margin-bottom: 20px; word-break: break-all;
+    }
+    .data-tag strong { display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="back-btn" onclick="history.back()">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <h1>Solicitud de venta móvil</h1>
+  </div>
+
+  <!-- ─────────── PANTALLA 1: Validación de identidad ─────────── -->
+  <div id="nexoScreen1" class="screen active">
+    <div class="card">
+      <div class="address-strip">
+        <div class="address">Gibraltar 102 - Torre 1 - 11</div>
+        <div class="sub">Validación NEXO</div>
+      </div>
+
+      <div class="steps">
+        <div class="step active">1</div>
+        <div class="step-line"></div>
+        <div class="step">2</div>
+        <div class="step-line"></div>
+        <div class="step">3</div>
+      </div>
+
+      <p class="section-title">Validación de identidad</p>
+      <p class="section-sub">Ingrese los datos del solicitante para continuar</p>
+
+      <div class="info-box">
+        ⚠️ Los datos ingresados serán validados contra la base NEXO. Asegúrese de que sean correctos antes de continuar.
+      </div>
+
+      <div class="field">
+        <label>DNI / Documento <span>*</span></label>
+        <input type="number" id="dni" placeholder="Ej: 35123456" />
+      </div>
+      <div class="field">
+        <label>Fecha de nacimiento <span>*</span></label>
+        <input type="date" id="fechaNac" />
+      </div>
+      <div class="field">
+        <label>Género <span>*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="genero" value="M" /> Masculino</label>
+          <label><input type="radio" name="genero" value="F" /> Femenino</label>
+          <label><input type="radio" name="genero" value="X" /> Otro</label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="nexoGoTo2()">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- ─────────── PANTALLA 2: Condiciones ─────────── -->
+  <div id="nexoScreen2" class="screen">
+    <div class="card">
+      <div class="address-strip">
+        <div class="address">Gibraltar 102 - Torre 1 - 11</div>
+        <div class="sub">Aceptación de condiciones</div>
+      </div>
+
+      <div class="steps">
+        <div class="step done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step active">2</div>
+        <div class="step-line"></div>
+        <div class="step">3</div>
+      </div>
+
+      <p class="section-title">Condiciones del servicio</p>
+      <p class="section-sub">El cliente debe aceptar las siguientes condiciones</p>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="chk1" />
+        <label class="chk-label" for="chk1">Acepto los <u>Términos y Condiciones</u> del servicio contratado con Claro Argentina.</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="chk2" />
+        <label class="chk-label" for="chk2">Autorizo el tratamiento de mis datos personales conforme a la <u>Política de Privacidad</u>.</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="chk3" />
+        <label class="chk-label" for="chk3">Declaro que la información provista es correcta y fidedigna.</label>
+      </div>
+
+      <div class="field" style="margin-top:8px">
+        <label>Número de línea portante (opcional)</label>
+        <input type="tel" id="lineaPortante" placeholder="Ej: 11 5678-1234" />
+      </div>
+
+      <button class="btn btn-primary" onclick="nexoGoTo3()">Siguiente</button>
+      <button class="btn btn-outline" onclick="nexoGoTo('nexoScreen1')">Volver</button>
+    </div>
+  </div>
+
+  <!-- ─────────── PANTALLA 3: Confirmación NEXO ─────────── -->
+  <div id="nexoScreen3" class="screen">
+    <div class="card">
+      <div class="address-strip">
+        <div class="address">Gibraltar 102 - Torre 1 - 11</div>
+        <div class="sub">Confirmación NEXO</div>
+      </div>
+
+      <div class="steps">
+        <div class="step done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step done">✓</div>
+        <div class="step-line done"></div>
+        <div class="step active">3</div>
+      </div>
+
+      <div class="success-icon">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="#4CAF50" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="success-text">
+        <h2>¡Validación completada!</h2>
+        <p>NEXO procesó la información correctamente.<br/>Presione <em>Finalizar NEXO</em> para enviar los datos a la app y continuar.</p>
+      </div>
+
+      <div id="dataSentTag" class="data-tag" style="display:none">
+        <strong>📦 Datos enviados a la app:</strong>
+        <span id="dataSentValue"></span>
+      </div>
+
+      <button class="btn btn-primary" onclick="finalizeNexo()">Finalizar NEXO</button>
+      <button class="btn btn-outline" id="btnVueltaAva" style="display:none" onclick="goBackToAva()">
+        Volver a AVA
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function nexoGoTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function nexoGoTo2() {
+      const dni = document.getElementById('dni').value.trim();
+      const fechaNac = document.getElementById('fechaNac').value;
+      const generoSelected = document.querySelector('input[name="genero"]:checked');
+      if (!dni || !fechaNac || !generoSelected) {
+        alert('Por favor complete todos los campos obligatorios.');
+        return;
+      }
+      nexoGoTo('nexoScreen2');
+    }
+
+    function nexoGoTo3() {
+      if (!document.getElementById('chk1').checked ||
+          !document.getElementById('chk2').checked ||
+          !document.getElementById('chk3').checked) {
+        alert('El cliente debe aceptar todas las condiciones para continuar.');
+        return;
+      }
+      nexoGoTo('nexoScreen3');
+    }
+
+    function finalizeNexo() {
+      // Construye el payload que se enviará a Android
+      const payload = JSON.stringify({
+        dni: document.getElementById('dni').value.trim(),
+        lineaPortante: document.getElementById('lineaPortante').value.trim() || null,
+        timestamp: new Date().toISOString(),
+        resultado: 'APROBADO'
+      });
+
+      // Muestra el tag de confirmación en la UI
+      document.getElementById('dataSentValue').textContent = payload;
+      document.getElementById('dataSentTag').style.display = 'block';
+
+      try {
+        // Invoca el método nativo Android con el payload
+        Android.onFinalizeNexo(payload);
+      } catch (e) {
+        // Fallback fuera de la app
+        console.log('onFinalizeNexo (fallback):', payload);
+      }
+
+      // Muestra el botón para volver a AVA
+      document.getElementById('btnVueltaAva').style.display = 'block';
+    }
+
+    function goBackToAva() {
+      try {
+        // Pide a Android que vuelva a mostrar la WebView de AVA
+        Android.onReturnToAva();
+      } catch (e) {
+        window.location.href = 'ava.html';
+      }
+    }
+  </script>
+</body>
+</html>
